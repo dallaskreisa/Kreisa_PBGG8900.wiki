@@ -5,3 +5,4 @@ Contents:
 |Page|Date|
 |-----|-------|
 | [BLAST Homework](https://github.com/dallaskreisa/Kreisa_PBGG8900/wiki/BLAST-Homework) | 2/9/2026 |
+| [FastQC](https://github.com/dallaskreisa/Kreisa_PBGG8900/wiki/FastQC) | 2/13/26 |
