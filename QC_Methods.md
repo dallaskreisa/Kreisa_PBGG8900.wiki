@@ -22,6 +22,7 @@ fastqc -o results *.fastq
 Run multiqc in the results folder to combine several reads into one analysis
 
 `ml MultiQC/1.28-foss-2024a`
+
 `multiqc .`
 
 Run LongQC for long read data
