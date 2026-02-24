@@ -22,5 +22,6 @@ jellyfish histo reads.jf > reads.histo
 ```
 
 Then upload to GenomeScope 
+
 Results: [http://genomescope.org/analysis.php?code=pL16Enevi5rhzZeCcyw2](http://genomescope.org/analysis.php?code=pL16Enevi5rhzZeCcyw2) 
 
