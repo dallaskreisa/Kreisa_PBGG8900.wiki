@@ -83,3 +83,73 @@ mkdir references restriction_sites fastq
 ```
 
 Copy fasta files from results into references folder
+```
+cp /scratch/dck52764/Genome_Assembly_lab/results/01_hifiasm_results/Hifiasm_output.bp.hap1.p_ctg.fasta .
+cp /scratch/dck52764/Genome_Assembly_lab/results/01_hifiasm_results/Hifiasm_output.bp.hap2.p_ctg.fasta .
+```
+
+Index reference files
+```
+ml BWA/0.7.18-GCCcore-13.3.0
+bwa index *
+```
+
+Go into restriction_sites/ directory and run the following for hap1 and hap2
+```
+ml Python/3.12.3-GCCcore-13.3.0
+python /apps/eb/Juicer/1.6-foss-2022a-CUDA-11.7.0-juicebox-1.9.9/misc/generate_site_positions.py DpnII Hifiasm_output.bp.hap1.p_ctg ../references/Hifiasm_output.bp.hap1.p_ctg.fasta
+
+awk 'BEGIN{OFS="\t"}{print $1, $NF}' Hifiasm_output.bp.hap1.p_ctg_DpnII.txt > Hifiasm_output.bp.hap1.p_ctg_DpnII.chrom.sizes
+
+python /apps/eb/Juicer/1.6-foss-2022a-CUDA-11.7.0-juicebox-1.9.9/misc/generate_site_positions.py DpnII Hifiasm_output.bp.hap2.p_ctg ../references/Hifiasm_output.bp.hap2.p_ctg.fasta
+
+awk 'BEGIN{OFS="\t"}{print $1, $NF}' Hifiasm_output.bp.hap2.p_ctg_DpnII.txt > Hifiasm_output.bp.hap2.p_ctg_DpnII.chrom.sizes
+```
+
+Add Hi-C data to the fastq files again
+```
+cp ../../Primary/fastq/* .
+```
+
+Run jucier bash script
+```
+#!/bin/bash
+
+#SBATCH --job-name=jucier                      #Job name
+#SBATCH --partition=batch                               #Partition name (batch, highmem_p, gpu_p)
+#SBATCH --ntasks=1                                      #1 task (process) for below commands
+#SBATCH --cpus-per-task=4                               #CPU core count per task, 1 CPU default
+#SBATCH --mem=80G                                      #Memeory per node (4GB); default using M as unit
+#SBATCH --time=04:00:00                               #time limit in hrs:min:sec or days-hours:minutes:seconds
+#SBATCH --output=logs/%x_%j.out                         #Standard output log
+#SBATCH --error=logs/%x_%j.err
+#SBATCH --mail-user=dck52764@uga.edu                    #Where mail is sent
+#SBATCH --mail-type=END,FAIL                            #get mail events for (BEGIN, END, FAIL, ALL)
+
+ml Juicer/1.6-foss-2022a-CUDA-11.7.0-juicebox-1.9.9
+
+juicer.sh \
+        -g Hifiasm_output.bp.hap1.p_ctg \
+        -D /apps/eb/Juicer/1.6-foss-2022a-CUDA-11.7.0-juicebox-1.9.9/CPU/ \
+        -z ./references/Hifiasm_output.bp.hap1.p_ctg.fasta \
+        -p ./restriction_sites/Hifiasm_output.bp.hap1.p_ctg_DpnII.chrom.sizes \
+        -y ./restriction_sites/Hifiasm_output.bp.hap1.p_ctg_DpnII.txt
+
+mv aligned/ aligned_hap1/
+mv splits/ splits_hap1/
+
+juicer.sh \
+        -g Hifiasm_output.bp.hap2.p_ctg \
+        -D /apps/eb/Juicer/1.6-foss-2022a-CUDA-11.7.0-juicebox-1.9.9/CPU/ \
+        -z ./references/Hifiasm_output.bp.hap2.p_ctg.fasta \
+        -p ./restriction_sites/Hifiasm_output.bp.hap2.p_ctg_DpnII.chrom.sizes \
+        -y ./restriction_sites/Hifiasm_output.bp.hap2.p_ctg_DpnII.txt
+
+mv aligned/ aligned_hap2/
+mv splits/ splits_hap2/
+```
+
+## View results
+Output files are in the `/aligned` directory: `aligned/inter.hic` and `aligned/merged_nodups.txt`
+
+Add these files to [Juicebox](https://aidenlab.org/juicebox/) for visualization
